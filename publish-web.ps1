@@ -3,7 +3,8 @@
 # 1) creates the public repo ayan-9/dancing-skeleton (first run only) and pushes the project
 # 2) uploads the web build (Builds/WebGL) to the gh-pages branch
 # 3) turns on GitHub Pages and prints the play link
-$ErrorActionPreference = 'Stop'
+# 'Continue' so messages on stderr from gh/git don't abort the script in Windows PowerShell 5; failures are checked via $LASTEXITCODE.
+$ErrorActionPreference = 'Continue'
 $gh    = 'C:\Program Files\GitHub CLI\gh.exe'
 $repo  = 'ayan-9/dancing-skeleton'
 $root  = $PSScriptRoot
