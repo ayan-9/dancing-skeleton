@@ -1,0 +1,12 @@
+* text=auto
+*.cs text eol=lf
+*.unity text eol=lf merge=unityyamlmerge
+*.prefab text eol=lf merge=unityyamlmerge
+*.asset text eol=lf merge=unityyamlmerge
+*.mat text eol=lf
+*.meta text eol=lf
+*.fbx binary
+*.png binary
+*.webp binary
+*.mp3 binary
+*.wav binary
