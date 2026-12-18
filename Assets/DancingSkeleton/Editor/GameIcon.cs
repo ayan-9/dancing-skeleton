@@ -47,6 +47,11 @@ namespace DancingSkeleton.EditorTools
             var html = File.ReadAllText(index).Replace("TemplateData/favicon.ico", "TemplateData/logo.png");
             if (!html.Contains("TemplateData/logo.png"))
                 html = html.Replace("</head>", "  <link rel=\"icon\" type=\"image/png\" href=\"TemplateData/logo.png\">\n</head>");
+            // Fill the whole browser window instead of Unity's default 960x600 box on a white page.
+            const string fill = "<style id=\"ds-fill\">html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}" +
+                "#unity-container,#unity-container.unity-desktop{position:fixed;left:0;top:0;width:100%;height:100%;transform:none}" +
+                "#unity-canvas{width:100% !important;height:100% !important;background:#000;display:block}#unity-footer{display:none}</style>";
+            if (!html.Contains("ds-fill")) html = html.Replace("</head>", "  " + fill + "\n</head>");
             File.WriteAllText(index, html);
         }
     }

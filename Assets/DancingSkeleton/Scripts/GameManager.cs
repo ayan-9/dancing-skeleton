@@ -141,7 +141,9 @@ namespace DancingSkeleton
                     if (d < best) { best = d; focused = it; }
                 }
             }
-            GameUI.I.SetPrompt(focused != null ? (TouchInput.Enabled ? $"Tap USE:  {focused.prompt}" : $"[E]  {focused.prompt}") : "");
+            // Browsers only grant mouse capture after a click (and Esc releases it), so say so when it isn't captured.
+            bool needClick = Application.platform == RuntimePlatform.WebGLPlayer && !touch && Cursor.lockState != CursorLockMode.Locked && !AutoTest.Active;
+            GameUI.I.SetPrompt(focused != null ? (TouchInput.Enabled ? $"Tap USE:  {focused.prompt}" : $"[E]  {focused.prompt}") : needClick ? "Click the game to look around with the mouse" : "");
             if (focused != null && GameInput.Interact) { player.Face(focused.transform.position); focused.Use(); }
 
             if (phase == Phase.Escape && !InputLocked)
@@ -179,8 +181,8 @@ namespace DancingSkeleton
                     p.gameObject.SetActive(false);
                     AudioSynth.I.Sfx("note", 0.9f);
                     GameUI.I.Toast(notes >= totalNotes
-                        ? $"♪ All {totalNotes} musical notes! The music box in the Gallery can play now."
-                        : $"♪ Musical note found! ({notes}/{totalNotes})", 2.5f);
+                        ? $"All {totalNotes} musical notes! The music box in the Gallery can play now."
+                        : $"Musical note found! ({notes}/{totalNotes})", 2.5f);
                     break;
                 case PickupKind.Key:
                     keys++;

@@ -73,7 +73,7 @@ namespace DancingSkeleton
             dlg.GetComponent<TouchButton>().baseColor = dlg.GetComponent<TouchButton>().litColor = UIKit.PanelBg;
             speakerText = UIKit.Label(dlg.transform, "Speaker", "", 34, new Vector2(0, 1), new Vector2(30, -14), new Vector2(600, 44), TextAnchor.MiddleLeft, UIKit.Gold);
             lineText = UIKit.Label(dlg.transform, "Line", "", 32, new Vector2(0.5f, 0.5f), new Vector2(0, -22), new Vector2(1220, 120), TextAnchor.UpperLeft, UIKit.Bone);
-            continueText = UIKit.Label(dlg.transform, "Continue", "[E / Space] ►", 22, new Vector2(1, 0), new Vector2(-110, 22), new Vector2(220, 30), TextAnchor.MiddleRight, new Color(1, 1, 1, 0.7f));
+            continueText = UIKit.Sym(UIKit.Label(dlg.transform, "Continue", "[E / Space] ►", 22, new Vector2(1, 0), new Vector2(-110, 22), new Vector2(220, 30), TextAnchor.MiddleRight, new Color(1, 1, 1, 0.7f)));
             dialogueRoot.SetActive(false);
 
             // Battle panel
@@ -84,9 +84,9 @@ namespace DancingSkeleton
             battleMove = UIKit.Label(bp.transform, "Move", "", 34, new Vector2(0.5f, 1), new Vector2(0, -62), new Vector2(1000, 50), TextAnchor.MiddleCenter, UIKit.Gold);
             arrowSlots = new Text[6];
             for (int i = 0; i < arrowSlots.Length; i++)
-                arrowSlots[i] = UIKit.Label(bp.transform, "Arrow" + i, "", 96, new Vector2(0.5f, 0.5f), new Vector2((i - 2.5f) * 130, 0), new Vector2(120, 120), TextAnchor.MiddleCenter, Color.white);
+                arrowSlots[i] = UIKit.Sym(UIKit.Label(bp.transform, "Arrow" + i, "", 96, new Vector2(0.5f, 0.5f), new Vector2((i - 2.5f) * 130, 0), new Vector2(120, 120), TextAnchor.MiddleCenter, Color.white));
             battleStatus = UIKit.Label(bp.transform, "Status", "", 30, new Vector2(0.5f, 0), new Vector2(0, 62), new Vector2(1000, 44), TextAnchor.MiddleCenter, Color.white);
-            battleLives = UIKit.Label(bp.transform, "Lives", "", 30, new Vector2(1, 1), new Vector2(-24, -18), new Vector2(200, 40), TextAnchor.MiddleRight, new Color(1f, 0.4f, 0.4f));
+            battleLives = UIKit.Sym(UIKit.Label(bp.transform, "Lives", "", 30, new Vector2(1, 1), new Vector2(-24, -18), new Vector2(200, 40), TextAnchor.MiddleRight, new Color(1f, 0.4f, 0.4f)));
             battleHint = UIKit.Label(bp.transform, "Hint", "Use ARROW KEYS (or WASD)", 20, new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(800, 30), TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
             var tb = UIKit.Panel(bp.transform, "TimerBg", new Vector2(0.5f, 0), new Vector2(0, 46), new Vector2(900, 12), new Color(0, 0, 0, 0.6f));
             timerFill = UIKit.Panel(tb.transform, "TimerFill", new Vector2(0, 0.5f), new Vector2(0, 0), new Vector2(900, 14), new Color(1f, 0.8f, 0.3f));
@@ -99,7 +99,7 @@ namespace DancingSkeleton
             bookRoot = book.gameObject;
             bookRect = book.rectTransform;
             UIKit.Label(book.transform, "Title", "~ MOVE BOOK ~", 34, new Vector2(0.5f, 1), new Vector2(0, -34), new Vector2(460, 50), TextAnchor.MiddleCenter, UIKit.Gold);
-            bookText = UIKit.Label(book.transform, "Body", "", 26, new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(430, 420), TextAnchor.UpperLeft, UIKit.Bone);
+            bookText = UIKit.Sym(UIKit.Label(book.transform, "Body", "", 26, new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(430, 420), TextAnchor.UpperLeft, UIKit.Bone));
             bookRoot.SetActive(false);
 
             // Pause
@@ -168,10 +168,10 @@ namespace DancingSkeleton
         // ------------------------------------------------------------------ HUD
         public void SetHud(int notes, int totalNotes, int keys, int totalKeys, bool[] moves)
         {
-            notesText.text = $"♪ Notes  {notes}/{totalNotes}";
+            notesText.text = $"Notes  {notes}/{totalNotes}";
             keysText.text = $"Ancient Keys  {keys}/{totalKeys}";
             int m = 0; foreach (var b in moves) if (b) m++;
-            movesText.text = $"♫ Dance Moves  {m}/{moves.Length}";
+            movesText.text = $"Dance Moves  {m}/{moves.Length}";
             var sb = new System.Text.StringBuilder();
             for (int i = 0; i < moves.Length; i++)
             {

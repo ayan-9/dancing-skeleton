@@ -9,7 +9,8 @@ namespace DancingSkeleton
     {
         GameObject mainPanel, howPanel, storyPanel;
         Image fade;
-        RectTransform logoRect;
+        RectTransform logoRect, brand, btns;
+        bool? portrait;
         bool starting;
 
         void Start()
@@ -25,20 +26,22 @@ namespace DancingSkeleton
             var logoTex = Resources.Load<Texture2D>("Logo");
             if (logoTex != null)
             {
-                var logoRt = UIKit.Rect(mp, "Logo", new Vector2(0.62f, 0.5f), new Vector2(0.62f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(760, 760));
+                brand = UIKit.Rect(mp, "Brand", new Vector2(0.62f, 0.5f), new Vector2(0.62f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, 900));
+                var logoRt = UIKit.Rect(brand, "Logo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(760, 760));
                 var raw = logoRt.gameObject.AddComponent<RawImage>(); raw.texture = logoTex; raw.raycastTarget = false;
                 logoRect = logoRt;
-                UIKit.Label(mp, "Sub", "Temple of the Golden Crown", 44, new Vector2(0.62f, 0.5f), new Vector2(0, -360), new Vector2(1000, 64), TextAnchor.MiddleCenter, UIKit.Bone);
+                UIKit.Label(brand, "Sub", "Temple of the Golden Crown", 44, new Vector2(0.5f, 0.5f), new Vector2(0, -360), new Vector2(1000, 64), TextAnchor.MiddleCenter, UIKit.Bone);
             }
             else
             {
                 UIKit.Label(mp, "Title", "DANCING SKELETON", 120, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(1600, 150), TextAnchor.MiddleCenter, UIKit.Gold);
                 UIKit.Label(mp, "Sub", "Temple of the Golden Crown", 48, new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(1400, 70), TextAnchor.MiddleCenter, UIKit.Bone);
             }
-            var b1 = UIKit.Button(mp, "Start", "Enter the Temple", new Vector2(0.18f, 0.5f), new Vector2(0, 40), new Vector2(460, 90), StartGame);
-            UIKit.Button(mp, "Story", "The Legend", new Vector2(0.18f, 0.5f), new Vector2(0, -70), new Vector2(460, 90), () => Show(storyPanel));
-            UIKit.Button(mp, "How", "How to Play", new Vector2(0.18f, 0.5f), new Vector2(0, -180), new Vector2(460, 90), () => Show(howPanel));
-            UIKit.Button(mp, "Quit", "Quit", new Vector2(0.18f, 0.5f), new Vector2(0, -290), new Vector2(460, 90), Application.Quit);
+            btns = UIKit.Rect(mp, "Buttons", new Vector2(0.18f, 0.5f), new Vector2(0.18f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 500));
+            var b1 = UIKit.Button(btns, "Start", "Enter the Temple", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(460, 90), StartGame);
+            UIKit.Button(btns, "Story", "The Legend", new Vector2(0.5f, 0.5f), new Vector2(0, -70), new Vector2(460, 90), () => Show(storyPanel));
+            UIKit.Button(btns, "How", "How to Play", new Vector2(0.5f, 0.5f), new Vector2(0, -180), new Vector2(460, 90), () => Show(howPanel));
+            UIKit.Button(btns, "Quit", "Quit", new Vector2(0.5f, 0.5f), new Vector2(0, -290), new Vector2(460, 90), Application.Quit);
             UIKit.Label(mp, "Hint", "Press ENTER to start", 26, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(800, 40), TextAnchor.MiddleCenter, new Color(1, 1, 1, 0.6f));
             UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(b1.gameObject);
 
@@ -83,8 +86,20 @@ namespace DancingSkeleton
             mainPanel.SetActive(panel == null);
         }
 
+        /// <summary>Landscape: buttons left, logo right. Portrait (phone held upright): logo on top, larger buttons below.</summary>
+        void Layout()
+        {
+            bool p = Screen.height > Screen.width;
+            if (portrait == p) return;
+            portrait = p;
+            Vector2 bA = p ? new Vector2(0.5f, 0.33f) : new Vector2(0.18f, 0.5f);
+            btns.anchorMin = btns.anchorMax = bA; btns.localScale = Vector3.one * (p ? 1.5f : 1f);
+            if (brand != null) { Vector2 lA = p ? new Vector2(0.5f, 0.70f) : new Vector2(0.62f, 0.5f); brand.anchorMin = brand.anchorMax = lA; brand.localScale = Vector3.one * (p ? 1.1f : 1f); }
+        }
+
         void Update()
         {
+            Layout();
             if (logoRect != null) { float k = 1f + 0.015f * Mathf.Sin(Time.time * 2.2f); logoRect.localScale = new Vector3(k, k, 1); logoRect.anchoredPosition = new Vector2(0, 50 + 8f * Mathf.Sin(Time.time * 1.1f)); }
             if (starting) return;
             if (GameInput.KeyDown(UnityEngine.InputSystem.Key.Escape) && !mainPanel.activeSelf) Show(null);

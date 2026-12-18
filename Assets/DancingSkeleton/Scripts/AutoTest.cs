@@ -15,33 +15,45 @@ namespace DancingSkeleton
         public static bool Active;
         public static bool ForceLose;   // autoplay presses wrong arrows (to test losing)
         static string outDir;
+        static bool Web;
+        static void Write(string line) { if (Web) Debug.Log("[AT] " + line); else File.AppendAllText(Path.Combine(outDir, "log.txt"), line + "\n"); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-autotest") < 0) return;
+            bool web = Application.platform == RuntimePlatform.WebGLPlayer;
+            bool on = web ? (Application.absoluteURL ?? "").Contains("autotest") : Array.IndexOf(Environment.GetCommandLineArgs(), "-autotest") >= 0;
+            if (!on) return;
             Active = true;
-            outDir = Path.Combine(Application.dataPath, "..", "AutoTest");
-            Directory.CreateDirectory(outDir);
-            File.WriteAllText(Path.Combine(outDir, "log.txt"), "");
+            // Web: no file system access, so the log goes to the browser console (prefixed "[AT]").
+            Web = web;
+            if (!Web)
+            {
+                outDir = Path.Combine(Application.dataPath, "..", "AutoTest");
+                Directory.CreateDirectory(outDir);
+                File.WriteAllText(Path.Combine(outDir, "log.txt"), "");
+            }
             Application.logMessageReceived += (msg, stack, type) =>
             {
                 if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
-                    File.AppendAllText(Path.Combine(outDir, "log.txt"), $"[{type}] {msg}\n{stack}\n");
+                    Write($"[{type}] {msg}\n{stack}");
             };
-            Application.quitting += () => File.AppendAllText(Path.Combine(outDir, "log.txt"), "QUITTING\n" + Environment.StackTrace + "\n");
-            Application.wantsToQuit += () => { File.AppendAllText(Path.Combine(outDir, "log.txt"), "WANTS TO QUIT\n" + Environment.StackTrace + "\n"); return true; };
+            if (!Web)
+            {
+                Application.quitting += () => Write("QUITTING\n" + Environment.StackTrace);
+                Application.wantsToQuit += () => { Write("WANTS TO QUIT\n" + Environment.StackTrace); return true; };
+            }
             var go = new GameObject("AutoTest");
             DontDestroyOnLoad(go);
             go.AddComponent<AutoTest>();
         }
 
-        static void Log(string s) { File.AppendAllText(Path.Combine(outDir, "log.txt"), $"[{Time.time:0.0}] {s}\n"); }
+        static void Log(string s) { Write($"[{Time.time:0.0}] {s}"); }
 
         IEnumerator Shot(string name)
         {
             yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, name + ".png"));
+            if (!Web) ScreenCapture.CaptureScreenshot(Path.Combine(outDir, name + ".png"));
             Log("shot " + name);
             yield return null;
         }

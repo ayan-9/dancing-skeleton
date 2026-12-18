@@ -8,7 +8,10 @@ namespace DancingSkeleton
     /// <summary>Small helpers to build uGUI from code (no prefabs needed).</summary>
     public static class UIKit
     {
-        static Font font;
+        static Font font, symbolFont;
+        /// <summary>Inter (bundled, OFL): has arrows, hearts and triangles. Web builds have no OS fonts to fall back on, so text with those symbols must use this.</summary>
+        public static Font SymbolFont { get { if (symbolFont == null) symbolFont = Resources.Load<Font>("Fonts/Inter-SemiBold") ?? Font; return symbolFont; } }
+        public static Text Sym(Text t) { t.font = SymbolFont; return t; }
         public static Font Font
         {
             get

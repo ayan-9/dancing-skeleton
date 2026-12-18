@@ -44,7 +44,7 @@ namespace DancingSkeleton
 
             // action buttons (bottom right)
             Button(moveGroup.transform, "JUMP", "", new Vector2(1, 0), new Vector2(-190, 200), 190, () => TouchInput.Press(TouchButtonId.Jump));
-            Button(moveGroup.transform, "USE", "pick · talk", new Vector2(1, 0), new Vector2(-410, 150), 160, () => TouchInput.Press(TouchButtonId.Use));
+            Button(moveGroup.transform, "USE", "pick / talk", new Vector2(1, 0), new Vector2(-410, 150), 160, () => TouchInput.Press(TouchButtonId.Use));
             var run = Button(moveGroup.transform, "RUN", "", new Vector2(1, 0), new Vector2(-200, 430), 130, () => TouchInput.RunOn = !TouchInput.RunOn);
             run.isOn = () => TouchInput.RunOn;
             var book = Button(moveGroup.transform, "BOOK", "moves", new Vector2(1, 0), new Vector2(-400, 370), 120, () => TouchInput.BookOn = !TouchInput.BookOn);
@@ -106,7 +106,7 @@ namespace DancingSkeleton
             var img = Circle(parent, "Arrow" + a, new Vector2(1, 0), pos, 150, new Color(col.r * 0.35f, col.g * 0.35f, col.b * 0.35f, 0.8f));
             var ring = Circle(img.transform, "Ring", new Vector2(0.5f, 0.5f), Vector2.zero, 150, new Color(col.r, col.g, col.b, 0.9f), SpriteFactory.Ring);
             ring.raycastTarget = false;
-            UIKit.Label(img.transform, "Glyph", MoveLibrary.Glyph(a), 72, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(150, 150), TextAnchor.MiddleCenter, Color.white);
+            UIKit.Sym(UIKit.Label(img.transform, "Glyph", MoveLibrary.Glyph(a), 72, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(150, 150), TextAnchor.MiddleCenter, Color.white));
             var b = img.gameObject.AddComponent<TouchButton>();
             b.baseColor = img.color; b.litColor = new Color(col.r, col.g, col.b, 0.95f);
             b.onPress = () => TouchInput.Press(id);
