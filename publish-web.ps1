@@ -38,8 +38,13 @@ Push-Location $tmp
 git init -q -b gh-pages
 git add -A
 git commit -q -m "Publish web build"
-git push -f "https://github.com/$repo.git" gh-pages
-$pushed = $LASTEXITCODE
+# Big upload: larger HTTP buffer + retries, because slow connections can drop mid-push.
+$pushed = 1
+for ($try = 1; $try -le 3 -and $pushed -ne 0; $try++) {
+    git -c http.postBuffer=524288000 -c http.lowSpeedLimit=0 -c http.version=HTTP/1.1 push -f "https://github.com/$repo.git" gh-pages
+    $pushed = $LASTEXITCODE
+    if ($pushed -ne 0) { Write-Host "Upload dropped, retrying ($try/3) ..." -ForegroundColor Yellow }
+}
 Pop-Location
 Remove-Item $tmp -Recurse -Force
 if ($pushed -ne 0) { throw "Uploading the web build failed." }
